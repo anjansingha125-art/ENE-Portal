@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENE Activity Portal</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Container visibility */
+        .page { display: none; width: 98%; max-width: 1450px; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); position: relative; }
+        #page1 { display: block; background: transparent; box-shadow: none; text-align: center; }
+
+        /* PDF Button Styling */
+        .pdf-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            transition: 0.3s;
+        }
+        .pdf-btn:hover { background-color: #a71d2a; }
+
+        /* Page 1 Button */
+        .ene-tab {
+            background-color: #007bff; color: white; padding: 25px 60px;
+            font-size: 28px; font-weight: bold; border-radius: 12px;
+            cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: 0.2s; border: none;
+        }
+        .ene-tab:hover { background-color: #0056b3; transform: scale(1.05); }
+
+        /* Page 2 Grid */
+        .tabs-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .sub-tab {
+            background-color: #ffffff; border: 2px solid #007bff; color: #007bff;
+            padding: 25px; text-align: center; border-radius: 8px; font-weight: bold;
+            cursor: pointer; transition: 0.3s; font-size: 1.1em;
+        }
+        .sub-tab:hover { background-color: #007bff; color: white; }
+
+        /* Page 3 Gantt Style */
+        .table-wrapper { 
+            overflow-x: auto; 
+            width: 100%; 
+            margin-top: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .gantt-table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            table-layout: auto; 
+        }
+        th { 
+            background-color: #007bff; 
+            color: white; 
+            padding: 12px 8px; 
+            text-align: left; 
+            font-size: 13px; 
+            white-space: nowrap; 
+        }
+        td { padding: 8px; border-bottom: 1px solid #ddd; vertical-align: middle; }
+
+        /* Column Specific Widths */
+        .col-task { min-width: 450px; } /* Maximum space for task */
+        .col-duration { width: 70px; }   /* Reduced duration width */
+        .col-date { width: 140px; }
+        .col-person { width: 160px; }
+        .col-status { width: 140px; }
+        .col-small { width: 100px; }
+
+        input, select { 
+            width: 100%; 
+            padding: 8px; 
+            border: 1px solid #ccc; 
+            border-radius: 4px; 
+            box-sizing: border-box;
+            font-size: 13px;
+        }
+        input.duration-input { text-align: center; } /* Center numbers in duration */
+        input[readonly] { background-color: #f9f9f9; border-color: #eee; color: #555; }
+
+        .header { text-align: center; border-bottom: 2px solid #eee; margin-bottom: 20px; padding-bottom: 10px; }
+        .back-btn { margin-top: 20px; display: inline-block; color: #007bff; text-decoration: none; font-weight: bold; cursor: pointer; }
+        .add-row-btn { background: #28a745; color: white; border: none; padding: 12px 25px; border-radius: 5px; cursor: pointer; margin-top: 15px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="page1" class="page-content">
+        <button class="pdf-btn" onclick="downloadPDF('page1', 'ENE_Landing_Page')">Download PDF</button>
+        <button class="ene-tab" onclick="navigateTo('page2')">ENE Activity</button>
+    </div>
+
+    <div id="page2" class="page">
+        <button class="pdf-btn no-print" onclick="downloadPDF('page2', 'ENE_Dashboard')">Download PDF</button>
+        <div class="header">
+            <h2>ENE Activity Dashboard</h2>
+            <p>Select a category to view details</p>
+        </div>
+        <div class="tabs-container">
+            <div class="sub-tab" onclick="navigateTo('page3')">1. GANNT Chart</div>
+            <div class="sub-tab">2. List of Jobs</div>
+            <div class="sub-tab">3. Dashboard</div>
+            <div class="sub-tab">4. Technician Details</div>
+            <div class="sub-tab">5. Task Media</div>
+            <div class="sub-tab">6. Reports</div>
+        </div>
+        <div class="back-btn no-print" onclick="navigateTo('page1')">← Back to Start</div>
+    </div>
+
+    <div id="page3" class="page">
+        <button class="pdf-btn no-print" onclick="downloadPDF('page3', 'Gantt_Chart_Report')">Download PDF</button>
+        <div class="header">
+            <h2>GANNT Chart Data Entry</h2>
+        </div>
+        
+        <div class="table-wrapper">
+            <table class="gantt-table">
+                <thead>
+                    <tr>
+                        <th class="col-task">Task Name</th>
+                        <th class="col-date">Start Date</th>
+                        <th class="col-duration">Dur (Days)</th>
+                        <th class="col-date">End Date (Auto)</th>
+                        <th class="col-small">Dependencies</th>
+                        <th class="col-person">Assigned Person</th>
+                        <th class="col-small">Lead Time</th>
+                        <th class="col-status">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="gantt-body">
+                    <tr>
+                        <td><input type="text" placeholder="Full task description..."></td>
+                        <td><input type="date" class="start-date" onchange="updateEndDate(this)"></td>
+                        <td><input type="number" class="duration duration-input" placeholder="0" oninput="updateEndDate(this)"></td>
+                        <td><input type="date" class="end-date" readonly></td>
+                        <td><input type="text" placeholder="ID"></td>
+                        <td><input type="text" value="Prabir Majhi"></td>
+                        <td><input type="text" placeholder="Lead"></td>
+                        <td>
+                            <select>
+                                <option>In Progress</option>
+                                <option>Completed</option>
+                                <option>Incompleted</option>
+                            </select>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <button class="add-row-btn no-print" onclick="addRow()">+ Add New Task Row</button><br>
+        <div class="back-btn no-print" onclick="navigateTo('page2')">← Back to Dashboard</div>
+    </div>
+
+    <script>
+        function navigateTo(pageId) {
+            document.getElementById('page1').style.display = 'none';
+            document.getElementById('page2').style.display = 'none';
+            document.getElementById('page3').style.display = 'none';
+            
+            const target = document.getElementById(pageId);
+            target.style.display = 'block';
+
+            if(pageId === 'page3' || pageId === 'page2') {
+                document.body.style.alignItems = 'flex-start';
+                document.body.style.paddingTop = '40px';
+            } else {
+                document.body.style.alignItems = 'center';
+                document.body.style.paddingTop = '0';
+            }
+        }
+
+        function updateEndDate(element) {
+            const row = element.closest('tr');
+            const startDateVal = row.querySelector('.start-date').value;
+            const durationVal = parseInt(row.querySelector('.duration').value);
+            const endDateInput = row.querySelector('.end-date');
+
+            if (startDateVal && !isNaN(durationVal)) {
+                let startDate = new Date(startDateVal);
+                startDate.setDate(startDate.getDate() + durationVal);
+                let day = ("0" + startDate.getDate()).slice(-2);
+                let month = ("0" + (startDate.getMonth() + 1)).slice(-2);
+                let year = startDate.getFullYear();
+                endDateInput.value = `${year}-${month}-${day}`;
+            }
+        }
+
+        function addRow() {
+            const tbody = document.getElementById('gantt-body');
+            const newRow = tbody.rows[0].cloneNode(true);
+            const inputs = newRow.querySelectorAll('input');
+            inputs.forEach(input => {
+                if(input.classList.contains('start-date') || input.classList.contains('duration') || input.classList.contains('end-date')) {
+                    input.value = "";
+                } else if (input.value !== "Prabir Majhi") {
+                    input.value = "";
+                }
+            });
+            tbody.appendChild(newRow);
+        }
+
+        function downloadPDF(elementId, fileName) {
+            const element = document.getElementById(elementId);
+            const opt = {
+                margin:       [5, 5, 5, 5],
+                filename:     fileName + '.pdf',
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a3', orientation: 'landscape' }
+            };
+
+            const buttons = element.querySelectorAll('.no-print, .pdf-btn');
+            buttons.forEach(btn => btn.style.visibility = 'hidden');
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                buttons.forEach(btn => btn.style.visibility = 'visible');
+            });
+        }
+    </script>
+</body>
+</html>
